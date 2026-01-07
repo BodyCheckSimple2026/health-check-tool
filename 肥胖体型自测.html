@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>肥胖分型自测</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .step {
+            display: none; /* 默认隐藏所有步骤 */
+        }
+        .step.active {
+            display: block; /* 显示当前步骤 */
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 22px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #409eff;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #409eff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background-color: #337ecc;
+        }
+        /* 问卷题目样式 */
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .option {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        .option input {
+            width: auto;
+            margin-right: 10px;
+        }
+        /* 结果页样式 */
+        .result-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+        .result-title {
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 8px;
+        }
+        .result-desc {
+            color: #666;
+            line-height: 1.8;
+        }
+        /* 免责声明样式 */
+        .disclaimer {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #fff8f0;
+            border: 1px solid #ffd591;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #664d03;
+        }
+        .disclaimer-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 步骤1：基本信息页 -->
+        <div class="step active" id="step1">
+            <h2>基本信息填写</h2>
+            <div class="form-group">
+                <label for="gender">性别</label>
+                <select id="gender" required>
+                    <option value="">请选择性别</option>
+                    <option value="female">女</option>
+                    <option value="male">男</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="age">年龄</label>
+                <input type="number" id="age" min="1" max="120" placeholder="请输入年龄" required>
+            </div>
+            <div class="form-group">
+                <label for="height">身高（cm）</label>
+                <input type="number" id="height" min="100" max="250" placeholder="请输入身高，例如：165" required>
+            </div>
+            <div class="form-group">
+                <label for="weight">体重（kg）</label>
+                <input type="number" id="weight" min="30" max="300" step="0.1" placeholder="请输入体重，例如：55.5" required>
+            </div>
+            <!-- 新增：近期最想改善的问题（可多选） -->
+            <div class="form-group">
+                <label>近期最想改善的问题（可多选）</label>
+                <div class="option"><input type="checkbox" name="improve" value="腹部肥胖"> 腹部肥胖</div>
+                <div class="option"><input type="checkbox" name="improve" value="臀部大腿肥胖"> 臀部大腿肥胖</div>
+                <div class="option"><input type="checkbox" name="improve" value="全身浮肿"> 全身浮肿</div>
+                <div class="option"><input type="checkbox" name="improve" value="体力差/易疲劳"> 体力差/易疲劳</div>
+                <div class="option"><input type="checkbox" name="improve" value="皮肤问题(出油、长痘)"> 皮肤问题(出油、长痘)</div>
+                <div class="option"><input type="checkbox" name="improve" value="月经不调"> 月经不调</div>
+                <div class="option"><input type="checkbox" name="improve" value="睡眠质量差"> 睡眠质量差</div>
+                <div class="option"><input type="checkbox" name="improve" value="便秘"> 便秘</div>
+            </div>
+            <!-- 新增结束 -->
+            <button class="btn" onclick="toStep2()">下一步</button>
+        </div>
+
+        <!-- 步骤2：30道题问卷页 -->
+        <div class="step" id="step2">
+            <h2>肥胖分型自测问卷</h2>
+            <!-- 1-5题：肾上腺型(A) -->
+            <div class="question">
+                <div class="question-title">1. 下午3-4点，你是否感到极度疲劳，必须靠咖啡、浓茶等提神？</div>
+                <div class="option"><input type="radio" name="q1" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q1" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q1" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q1" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">2. 压力大时，你是否特别渴望高糖、高盐的零食（如甜点、薯片）？</div>
+                <div class="option"><input type="radio" name="q2" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q2" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q2" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q2" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">3. 是否容易焦虑、烦躁、情绪波动大？</div>
+                <div class="option"><input type="radio" name="q3" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q3" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q3" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q3" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">4. 睡眠质量是否差（入睡困难、多梦、易醒）？</div>
+                <div class="option"><input type="radio" name="q4" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q4" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q4" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q4" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">5. 不吃早餐或延迟吃饭时，是否感到心慌、手抖、易怒？</div>
+                <div class="option"><input type="radio" name="q5" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q5" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q5" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q5" value="3"> 总是</div>
+            </div>
+
+            <!-- 6-10题：胰腺型(P) -->
+            <div class="question">
+                <div class="question-title">6. 餐后1小时内，你是否感到明显困倦、昏昏欲睡？</div>
+                <div class="option"><input type="radio" name="q6" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q6" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q6" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q6" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">7. 是否对米、面、面包等碳水化合物有强烈渴望？</div>
+                <div class="option"><input type="radio" name="q7" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q7" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q7" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q7" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">8. 是否容易感到饥饿，吃点东西后马上缓解？</div>
+                <div class="option"><input type="radio" name="q8" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q8" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q8" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q8" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">9. 体检是否提示过血糖偏高或甘油三酯高？</div>
+                <div class="option"><input type="radio" name="q9" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q9" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q9" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q9" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">10. 减肥是否困难，少吃多动也效果不佳？</div>
+                <div class="option"><input type="radio" name="q10" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q10" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q10" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q10" value="3"> 总是</div>
+            </div>
+
+            <!-- 11-15题：卵巢型(O) - 女性专用 -->
+            <div class="question" id="o-questions">
+                <div class="question-title">11. 你的脂肪是否更容易堆积在臀部和大腿？</div>
+                <div class="option"><input type="radio" name="q11" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q11" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q11" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q11" value="3"> 总是</div>
+            </div>
+            <div class="question" id="o-questions">
+                <div class="question-title">12. 月经周期是否不规律，或伴有痛经、经前乳房胀痛？</div>
+                <div class="option"><input type="radio" name="q12" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q12" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q12" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q12" value="3"> 总是</div>
+            </div>
+            <div class="question" id="o-questions">
+                <div class="question-title">13. 是否患有PCOS（多囊卵巢综合征），或面部、后背易长痤疮？</div>
+                <div class="option"><input type="radio" name="q13" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q13" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q13" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q13" value="3"> 总是</div>
+            </div>
+            <div class="question" id="o-questions">
+                <div class="question-title">14. 是否容易情绪低落、经前期综合征明显？</div>
+                <div class="option"><input type="radio" name="q14" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q14" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q14" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q14" value="3"> 总是</div>
+            </div>
+            <div class="question" id="o-questions">
+                <div class="question-title">15. 是否对甜食有周期性的强烈渴望？</div>
+                <div class="option"><input type="radio" name="q15" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q15" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q15" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q15" value="3"> 总是</div>
+            </div>
+
+            <!-- 16-20题：甲状腺型(T) -->
+            <div class="question">
+                <div class="question-title">16. 你是否常年手脚冰凉、畏寒怕冷？</div>
+                <div class="option"><input type="radio" name="q16" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q16" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q16" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q16" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">17. 是否即使睡眠充足，白天仍感持续疲劳、思维迟钝（“脑雾”）？</div>
+                <div class="option"><input type="radio" name="q17" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q17" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q17" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q17" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">18. 是否有脱发增多、皮肤干燥、指甲脆弱或便秘的困扰？</div>
+                <div class="option"><input type="radio" name="q18" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q18" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q18" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q18" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">19. 声音是否变得嘶哑？面部和眼睑是否容易浮肿？</div>
+                <div class="option"><input type="radio" name="q19" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q19" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q19" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q19" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">20. 减肥极其困难，即使每天只吃很少，体重也不下降？</div>
+                <div class="option"><input type="radio" name="q20" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q20" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q20" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q20" value="3"> 总是</div>
+            </div>
+
+            <!-- 21-25题：肝脏型(L) -->
+            <div class="question">
+                <div class="question-title">21. 饮酒或进食油腻食物后，你是否感到右上腹饱胀不适或格外疲劳？</div>
+                <div class="option"><input type="radio" name="q21" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q21" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q21" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q21" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">22. 腹部肥胖是否比其他部位更为突出？</div>
+                <div class="option"><input type="radio" name="q22" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q22" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q22" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q22" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">23. 体检是否提示过脂肪肝或血脂异常？</div>
+                <div class="option"><input type="radio" name="q23" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q23" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q23" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q23" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">24. 是否面部油腻、易长痘，或有痔疮问题？</div>
+                <div class="option"><input type="radio" name="q24" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q24" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q24" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q24" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">25. 是否经常便秘或大便粘腻不爽？</div>
+                <div class="option"><input type="radio" name="q25" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q25" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q25" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q25" value="3"> 总是</div>
+            </div>
+
+            <!-- 26-30题：炎症型(I) -->
+            <div class="question">
+                <div class="question-title">26. 是否有关节肌肉酸痛、僵硬感，或患有自身免疫性疾病？</div>
+                <div class="option"><input type="radio" name="q26" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q26" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q26" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q26" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">27. 身体是否容易浮肿，早上眼肿，晚上腿肿？</div>
+                <div class="option"><input type="radio" name="q27" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q27" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q27" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q27" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">28. 皮肤是否敏感，容易发红、发痒或长湿疹？</div>
+                <div class="option"><input type="radio" name="q28" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q28" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q28" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q28" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">29. 是否对某些食物（如麸质、乳制品）不耐受，食用后腹胀、疲劳？</div>
+                <div class="option"><input type="radio" name="q29" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q29" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q29" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q29" value="3"> 总是</div>
+            </div>
+            <div class="question">
+                <div class="question-title">30. 是否常感身体沉重、疲劳，像穿了件湿衣服？</div>
+                <div class="option"><input type="radio" name="q30" value="0" required> 从未</div>
+                <div class="option"><input type="radio" name="q30" value="1"> 偶尔</div>
+                <div class="option"><input type="radio" name="q30" value="2"> 经常</div>
+                <div class="option"><input type="radio" name="q30" value="3"> 总是</div>
+            </div>
+
+            <button class="btn" onclick="calculateResult()">查看结果</button>
+        </div>
+
+        <!-- 步骤3：结果页 -->
+        <div class="step" id="step3">
+            <h2>肥胖分型自测结果</h2>
+            <div class="result-item">
+                <div class="result-title">BMI指数</div>
+                <div class="result-desc" id="bmi-result"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-title">主导分型</div>
+                <div class="result-desc" id="main-type-result"></div>
+            </div>
+            <div class="result-item" id="secondary-type-container" style="display: none;">
+                <div class="result-title">次要分型</div>
+                <div class="result-desc" id="secondary-type-result"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-title">分型解读与建议</div>
+                <div class="result-desc" id="desc-result"></div>
+            </div>
+
+            <!-- 免责声明 -->
+            <div class="disclaimer">
+                <div class="disclaimer-title">免责声明</div>
+                <div>1. 本自测结果仅为健康参考，不构成医疗诊断、治疗建议或用药指导；</div>
+                <div>2. 若有体重管理、健康调理等需求，请咨询专业的医生或营养师；</div>
+                <div>3. 本平台不对因使用本自测结果而产生的任何健康风险承担责任；</div>
+                <div>4. 自测数据仅用于个人参考，平台不会泄露用户隐私信息。</div>
+            </div>
+
+            <button class="btn" onclick="resetTest()">重新自测</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量存储用户基本信息
+        let userInfo = {
+            gender: '',
+            age: 0,
+            height: 0,
+            weight: 0,
+            bmi: 0
+        };
+
+        // 分型文案库
+        const typeDesc = {
+            A: {
+                name: "肾上腺型（压力型）",
+                performance: "你长期处于高压状态，导致皮质醇水平升高，特别容易堆积腹部脂肪，并且时常感到疲劳和焦虑。",
+                root: "压力导致的激素失衡",
+                core: "减压稳糖",
+                advice: "1. 核心产品：舒衡盈固体饮料<br>2. 协同搭配：次要类型≥6分时搭配<br>3. 生活提醒：按时吃饭，避免熬夜"
+            },
+            P: {
+                name: "胰腺型（胰岛素抵抗型）",
+                performance: "你的身体对糖分的代谢能力下降，容易出现餐后困倦、对碳水渴望强烈，减肥时平台期漫长。",
+                root: "胰岛素抵抗",
+                core: "控糖增敏",
+                advice: "1. 核心产品：沁糖衡固体饮料<br>2. 协同搭配：次要类型≥6分时搭配<br>3. 生活提醒：调整进食顺序，先吃蔬果蛋白质"
+            },
+            O: {
+                name: "卵巢型（激素型）",
+                performance: "你的激素水平波动较大，脂肪容易向臀部和大腿聚集，并可能伴有月经不调、皮肤问题等困扰。",
+                root: "性激素失衡",
+                core: "平衡激素",
+                advice: "1. 核心产品：纤盈暖怡固体饮料<br>2. 协同搭配：次要类型≥6分时搭配<br>3. 生活提醒：规律运动，管理情绪"
+            },
+            T: {
+                name: "甲状腺型（代谢型）",
+                performance: "你的基础代谢率偏低，就像身体引擎动力不足，常感怕冷、乏力，减肥极其困难且容易反弹。",
+                root: "新陈代谢缓慢",
+                core: "提升代谢",
+                advice: "1. 核心产品：元舒衡固体饮料<br>2. 协同搭配：次要类型≥6分时搭配<br>3. 生活提醒：保证充足睡眠，适当进行力量训练"
+            },
+            L: {
+                name: "肝脏型（毒素型）",
+                performance: "你的肝脏解毒负担较重，影响了脂肪的正常代谢，常表现为腹部肥胖、皮肤油腻和消化不良。",
+                root: "肝脏代谢负担过重",
+                core: "疏肝利胆",
+                advice: "1.核心产品：甘净固体饮料<br>2. 协同搭配：次要类型≥6分时搭配<br>3. 生活提醒：减少酒精和油炸食品"
+            },
+            I: {
+                name: "炎症型（浮肿型）",
+                performance: "你的身体存在慢性炎症反应，导致体液循环不畅，常感身体浮肿、沉重，且容易出现各种过敏症状。",
+                root: "慢性炎症与循环不畅",
+                core: "抗炎排水",
+                advice: "1. 核心产品：沁衡固体饮料<br>2. 协同搭配：次要类型≥6分时搭配<br>3. 生活提醒：识别并避开过敏源，多吃抗炎食物"
+            }
+        };
+
+        // 步骤1→步骤2：验证并保存基本信息，处理女性题显示逻辑
+        function toStep2() {
+            // 获取表单值
+            const gender = document.getElementById("gender").value;
+            const age = Number(document.getElementById("age").value);
+            const height = Number(document.getElementById("height").value);
+            const weight = Number(document.getElementById("weight").value);
+
+            // 表单验证
+            if (!gender) {
+                alert("请选择性别");
+                return;
+            }
+            if (!age || age < 1 || age > 120) {
+                alert("请输入1-120之间的有效年龄");
+                return;
+            }
+            if (!height || height < 100 || height > 250) {
+                alert("请输入100-250cm之间的有效身高");
+                return;
+            }
+            if (!weight || weight < 30 || weight > 300) {
+                alert("请输入30-300kg之间的有效体重");
+                return;
+            }
+
+            // 计算BMI：体重(kg) / (身高(m))²
+            const heightM = height / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+            // 保存用户信息
+            userInfo = { gender, age, height, weight, bmi };
+
+            // 处理卵巢型题目显示：男性隐藏，女性显示
+            const oQuestions = document.querySelectorAll("#o-questions");
+            if (gender === "male") {
+                oQuestions.forEach(el => el.style.display = "none");
+            } else {
+                oQuestions.forEach(el => el.style.display = "block");
+            }
+
+            // 切换到步骤2
+            document.getElementById("step1").classList.remove("active");
+            document.getElementById("step2").classList.add("active");
+        }
+
+        // 计算得分并生成结果
+        function calculateResult() {
+            // 初始化各类型得分
+            let score_A = 0, score_P = 0, score_O = 0, score_T = 0, score_L = 0, score_I = 0;
+
+            // 1-5题：肾上腺型(A)
+            score_A += Number(getRadioValue("q1"));
+            score_A += Number(getRadioValue("q2"));
+            score_A += Number(getRadioValue("q3"));
+            score_A += Number(getRadioValue("q4"));
+            score_A += Number(getRadioValue("q5"));
+
+            // 6-10题：胰腺型(P)
+            score_P += Number(getRadioValue("q6"));
+            score_P += Number(getRadioValue("q7"));
+            score_P += Number(getRadioValue("q8"));
+            score_P += Number(getRadioValue("q9"));
+            score_P += Number(getRadioValue("q10"));
+
+            // 11-15题：卵巢型(O) - 男性自动计0
+            if (userInfo.gender === "female") {
+                score_O += Number(getRadioValue("q11"));
+                score_O += Number(getRadioValue("q12"));
+                score_O += Number(getRadioValue("q13"));
+                score_O += Number(getRadioValue("q14"));
+                score_O += Number(getRadioValue("q15"));
+            } else {
+                score_O = 0;
+            }
+
+            // 16-20题：甲状腺型(T)
+            score_T += Number(getRadioValue("q16"));
+            score_T += Number(getRadioValue("q17"));
+            score_T += Number(getRadioValue("q18"));
+            score_T += Number(getRadioValue("q19"));
+            score_T += Number(getRadioValue("q20"));
+
+            // 21-25题：肝脏型(L)
+            score_L += Number(getRadioValue("q21"));
+            score_L += Number(getRadioValue("q22"));
+            score_L += Number(getRadioValue("q23"));
+            score_L += Number(getRadioValue("q24"));
+            score_L += Number(getRadioValue("q25"));
+
+            // 26-30题：炎症型(I)
+            score_I += Number(getRadioValue("q26"));
+            score_I += Number(getRadioValue("q27"));
+            score_I += Number(getRadioValue("q28"));
+            score_I += Number(getRadioValue("q29"));
+            score_I += Number(getRadioValue("q30"));
+
+            // 整理得分数据
+            const scoreObj = {
+                A: score_A,
+                P: score_P,
+                O: score_O,
+                T: score_T,
+                L: score_L,
+                I: score_I
+            };
+            const scoreList = [
+                { type: "A", score: score_A },
+                { type: "P", score: score_P },
+                { type: "O", score: score_O },
+                { type: "T", score: score_T },
+                { type: "L", score: score_L },
+                { type: "I", score: score_I }
+            ];
+
+            // 找出最高分
+            const maxScore = Math.max(...Object.values(scoreObj));
+            // 筛选出所有最高分的类型（处理并列）
+            const maxTypes = scoreList.filter(item => item.score === maxScore).map(item => item.type);
+
+            // 判定主导类型
+            let mainTypeText = "";
+            if (maxTypes.length === 1) {
+                const mainType = maxTypes[0];
+                mainTypeText = `${typeDesc[mainType].name}（得分：${maxScore}）`;
+            } else {
+                // 并列混合型
+                const typeNames = maxTypes.map(t => typeDesc[t].name).join("与");
+                mainTypeText = `${typeNames}混合型（得分均为：${maxScore}）`;
+            }
+
+            // 判定次要类型（排除主导类型，找最高分且≥6分）
+            let secondaryTypeText = "";
+            // 过滤主导类型，排序找最高分
+            const filteredList = scoreList.filter(item => !maxTypes.includes(item.type)).sort((a, b) => b.score - a.score);
+            if (filteredList.length > 0 && filteredList[0].score >= 6) {
+                const secondaryType = filteredList[0].type;
+                secondaryTypeText = `${typeDesc[secondaryType].name}（得分：${filteredList[0].score}）`;
+            }
+
+            // 渲染结果到页面
+            // 1. BMI结果
+            document.getElementById("bmi-result").innerText = `${userInfo.bmi}（参考范围：18.5-23.9为正常）`;
+            // 2. 主导类型
+            document.getElementById("main-type-result").innerText = mainTypeText;
+            // 3. 次要类型（≥6分才显示）
+            if (secondaryTypeText) {
+                document.getElementById("secondary-type-container").style.display = "block";
+                document.getElementById("secondary-type-result").innerText = secondaryTypeText;
+            } else {
+                document.getElementById("secondary-type-container").style.display = "none";
+            }
+            // 4. 分型解读（取第一个主导类型的文案）
+            const mainType = maxTypes[0];
+            const descHtml = `
+                <div><strong>你的表现：</strong>${typeDesc[mainType].performance}</div>
+                <div><strong>肥胖根源：</strong>${typeDesc[mainType].root}</div>
+                <div><strong>调理核心：</strong>${typeDesc[mainType].core}</div>
+                <div><strong>个性化行动建议：</strong>${typeDesc[mainType].advice}</div>
+            `;
+            document.getElementById("desc-result").innerHTML = descHtml;
+
+            // 切换到步骤3
+            document.getElementById("step2").classList.remove("active");
+            document.getElementById("step3").classList.add("active");
+        }
+
+        // 辅助函数：获取单选框选中值
+        function getRadioValue(name) {
+            const radios = document.getElementsByName(name);
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    return radios[i].value;
+                }
+            }
+            return 0; // 未选中默认0分
+        }
+
+        // 重置自测
+        function resetTest() {
+            // 重置表单
+            document.getElementById("gender").value = "";
+            document.getElementById("age").value = "";
+            document.getElementById("height").value = "";
+            document.getElementById("weight").value = "";
+            // 重置新增的多选框
+            const checkboxes = document.querySelectorAll("input[name='improve']");
+            checkboxes.forEach(checkbox => checkbox.checked = false);
+            // 重置所有单选框
+            const radios = document.querySelectorAll("input[type='radio']");
+            radios.forEach(radio => radio.checked = false);
+            // 切换回步骤1
+            document.getElementById("step3").classList.remove("active");
+            document.getElementById("step2").classList.remove("active");
+            document.getElementById("step1").classList.add("active");
+        }
+    </script>
+</body>
+</html>
